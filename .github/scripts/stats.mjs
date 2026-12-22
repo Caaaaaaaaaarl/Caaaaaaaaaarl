@@ -67,10 +67,11 @@ const languages = ranked.slice(0, 5).map(([name, size]) => ({ name, share: size 
 const rest = ranked.slice(5).reduce((sum, [, size]) => sum + size, 0);
 if (rest > 0) languages.push({ name: 'Other', share: rest / total });
 
+const streak = longestStreak(days);
 const tiles = [
   { label: 'Contributions', value: compact(calendar.totalContributions), color: '#3fb950' },
   { label: 'Active days', value: days.filter(Boolean).length, color: '#58a6ff' },
-  { label: 'Longest streak', value: `${longestStreak(days)} days`, color: '#e3b341' },
+  { label: 'Longest streak', value: streak === 1 ? '1 day' : `${streak} days`, color: '#e3b341' },
   { label: 'Public repositories', value: repos.length, color: '#f778ba' }
 ];
 const summary = `Last 12 months on GitHub: ${tiles.map(tile => `${tile.label.toLowerCase()} ${tile.value}`).join(', ')}`;
