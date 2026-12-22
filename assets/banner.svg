@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" width="1000" height="280" role="img" aria-labelledby="banner-title banner-desc">
   <title id="banner-title">Hi, I'm Carl</title>
-  <desc id="banner-desc">BSIT student and full-stack builder working with C#, .NET, React, PHP and Firebase.</desc>
+  <desc id="banner-desc">Software engineer and BSIT student working with TypeScript, React, PHP and Firebase.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0d1117"/>
@@ -24,7 +24,7 @@
     <clipPath id="type-0">
       <rect x="58" y="164" height="32" width="0">
         <animate attributeName="width" dur="12s" repeatCount="indefinite"
-          keyTimes="0;0.1;0.3;0.3167;1" values="0;420;420;0;0"/>
+          keyTimes="0;0.1;0.3;0.3167;1" values="0;407;407;0;0"/>
       </rect>
     </clipPath>
     <clipPath id="type-1">
@@ -73,16 +73,16 @@
 
     <!-- Rotating tagline -->
     <g class="mono" font-size="22" fill="#c9d1d9">
-      <text x="60" y="188" textLength="416" lengthAdjust="spacingAndGlyphs" clip-path="url(#type-0)">BSIT student · full-stack builder</text>
-      <text x="60" y="188" textLength="441" lengthAdjust="spacingAndGlyphs" clip-path="url(#type-1)">C# · .NET · React · PHP · Firebase</text>
+      <text x="60" y="188" textLength="403" lengthAdjust="spacingAndGlyphs" clip-path="url(#type-0)">Software engineer · BSIT student</text>
+      <text x="60" y="188" textLength="441" lengthAdjust="spacingAndGlyphs" clip-path="url(#type-1)">TypeScript · React · PHP · Firebase</text>
       <text x="60" y="188" textLength="403" lengthAdjust="spacingAndGlyphs" clip-path="url(#type-2)">I build apps people actually use</text>
     </g>
     <rect class="cursor" x="60" y="168" width="11" height="26" rx="2" fill="#58a6ff">
       <animate attributeName="x" dur="12s" repeatCount="indefinite"
         keyTimes="0;0.1;0.3;0.3167;0.3333;0.4333;0.6333;0.65;0.6667;0.7667;0.9667;0.9833;1"
-        values="60;480;480;60;60;505;505;60;60;467;467;60;60"/>
+        values="60;467;467;60;60;505;505;60;60;467;467;60;60"/>
     </rect>
-    <text class="sans rise rise-3" x="60" y="240" font-size="15" fill="#7d8590">Always learning · open to collaborations</text>
+    <text class="sans rise rise-3" x="60" y="240" font-size="15" fill="#7d8590">Open to AI, IT and web roles</text>
 
     <!-- Code card -->
     <g transform="translate(620 46)">

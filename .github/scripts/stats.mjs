@@ -1,6 +1,6 @@
-// Draws stats.svg for the profile README from the public GitHub API:
-// own repositories, stars, public commits, followers and a language
-// breakdown. Run by .github/workflows/profile-assets.yml; no dependencies.
+// Draws the images the profile README refreshes every day: stats.svg,
+// stats-phone.svg and quote.svg. Run by .github/workflows/profile-assets.yml;
+// no dependencies.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -16,8 +16,23 @@ const COLORS = {
   Dart: '#00B4AB', 'C++': '#f34b7d', Other: '#8b949e'
 };
 
-async function api(path) {
-  const response = await fetch(`https://api.github.com${path}`, { headers });
+// shortcut: sizes of the private repositories on 22 Dec 2026, which the workflow's token can't read. Measure again when the mix changes.
+const PRIVATE_BYTES = {
+  TypeScript: 5055004, JavaScript: 4960045, CSS: 732829, Python: 516178, PHP: 311257, 'C#': 204652, HTML: 26494
+};
+
+const QUOTES = [
+  ['Simplicity is prerequisite for reliability.', 'Edsger W. Dijkstra'],
+  ['Talk is cheap. Show me the code.', 'Linus Torvalds'],
+  ['Programs must be written for people to read, and only incidentally for machines to execute.', 'Abelson and Sussman, SICP'],
+  ['Any fool can write code that a computer can understand. Good programmers write code that humans can understand.', 'Martin Fowler'],
+  ['Controlling complexity is the essence of computer programming.', 'Brian Kernighan'],
+  ['The most important property of a program is whether it accomplishes the intentions of its user.', 'C. A. R. Hoare'],
+  ['Premature optimization is the root of all evil.', 'Donald Knuth']
+];
+
+async function api(path, options) {
+  const response = await fetch(`https://api.github.com${path}`, { headers, ...options });
   if (!response.ok) throw new Error(`GitHub API ${path} -> ${response.status}`);
   return response.json();
 }
@@ -25,82 +40,93 @@ async function api(path) {
 const escapeXml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 const compact = n => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 
-const profile = await api(`/users/${USER}`);
+function longestStreak(days) {
+  let run = 0;
+  return days.reduce((longest, count) => Math.max(longest, run = count ? run + 1 : 0), 0);
+}
+console.assert(longestStreak([1, 0, 2, 3, 0]) === 2 && longestStreak([]) === 0, 'longestStreak is wrong');
+
 const repos = (await api(`/users/${USER}/repos?per_page=100&type=owner`))
   .filter(repo => !repo.fork && repo.name.toLowerCase() !== USER.toLowerCase());
-const stars = repos.reduce((total, repo) => total + repo.stargazers_count, 0);
 
-const bytes = {};
-for (const repo of repos) {
-  const languages = await api(`/repos/${USER}/${repo.name}/languages`);
+// The calendar on the profile page. It counts private work once "Private contributions" is on.
+const query = `{ user(login: "${USER}") { contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { contributionCount } } } } } }`;
+const calendar = (await api('/graphql', { method: 'POST', body: JSON.stringify({ query }) }))
+  .data.user.contributionsCollection.contributionCalendar;
+const days = calendar.weeks.flatMap(week => week.contributionDays.map(day => day.contributionCount));
+
+const bytes = { ...PRIVATE_BYTES };
+for (const languages of await Promise.all(repos.map(repo => api(`/repos/${USER}/${repo.name}/languages`)))) {
   for (const [name, size] of Object.entries(languages)) bytes[name] = (bytes[name] || 0) + size;
 }
 
-let commits = '—';
-try {
-  commits = compact((await api(`/search/commits?q=author:${USER}&per_page=1`)).total_count);
-} catch (error) {
-  console.warn('Commit count unavailable:', error.message);
-}
-
 // Top five languages by size; the rest are grouped as Other.
-const total = Object.values(bytes).reduce((sum, size) => sum + size, 0) || 1;
+const total = Object.values(bytes).reduce((sum, size) => sum + size, 0);
 const ranked = Object.entries(bytes).sort((a, b) => b[1] - a[1]);
 const languages = ranked.slice(0, 5).map(([name, size]) => ({ name, share: size / total }));
 const rest = ranked.slice(5).reduce((sum, [, size]) => sum + size, 0);
 if (rest > 0) languages.push({ name: 'Other', share: rest / total });
 
-const WIDTH = 840;
-const PAD = 24;
 const tiles = [
-  { label: 'Repositories', value: compact(repos.length), color: '#58a6ff' },
-  { label: 'Stars earned', value: compact(stars), color: '#e3b341' },
-  { label: 'Public commits', value: commits, color: '#3fb950' },
-  { label: 'Followers', value: compact(profile.followers), color: '#f778ba' }
+  { label: 'Contributions', value: compact(calendar.totalContributions), color: '#3fb950' },
+  { label: 'Active days', value: days.filter(Boolean).length, color: '#58a6ff' },
+  { label: 'Longest streak', value: `${longestStreak(days)} days`, color: '#e3b341' },
+  { label: 'Public repositories', value: repos.length, color: '#f778ba' }
 ];
-const tileGap = 12;
-const tileWidth = (WIDTH - PAD * 2 - tileGap * (tiles.length - 1)) / tiles.length;
-const tileSvg = tiles.map((tile, i) => {
-  const x = PAD + i * (tileWidth + tileGap);
-  return `
-    <g class="rise" style="animation-delay:${120 + i * 90}ms">
-      <rect x="${x}" y="58" width="${tileWidth}" height="66" rx="11" fill="#161b22" stroke="#21262d"/>
-      <circle cx="${x + 18}" cy="78" r="4.5" fill="${tile.color}"/>
-      <text x="${x + 30}" y="82" class="label">${escapeXml(tile.label)}</text>
-      <text x="${x + 16}" y="112" class="value">${escapeXml(tile.value)}</text>
-    </g>`;
-}).join('');
-
-const barWidth = WIDTH - PAD * 2;
-let offset = PAD;
-const segments = languages.map(language => {
-  const width = Math.max(language.share * barWidth, 3);
-  const segment = `<rect x="${offset.toFixed(1)}" y="160" width="${width.toFixed(1)}" height="10" fill="${COLORS[language.name] || COLORS.Other}"/>`;
-  offset += width;
-  return segment;
-}).join('');
-
-let legendX = PAD;
-const legend = languages.map(language => {
-  const label = `${language.name} ${(language.share * 100).toFixed(1)}%`;
-  const item = `
-    <g class="rise" style="animation-delay:600ms">
-      <circle cx="${legendX + 5}" cy="193" r="5" fill="${COLORS[language.name] || COLORS.Other}"/>
-      <text x="${legendX + 15}" y="197" class="legend">${escapeXml(label)}</text>
-    </g>`;
-  legendX += 30 + label.length * 7;
-  return item;
-}).join('');
-
+const summary = `Last 12 months on GitHub: ${tiles.map(tile => `${tile.label.toLowerCase()} ${tile.value}`).join(', ')}`;
 const updated = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} 220" width="${WIDTH}" height="220" role="img" aria-labelledby="stats-title">
-  <title id="stats-title">${escapeXml(USER)} on GitHub: ${repos.length} repositories, ${stars} stars, ${escapeXml(commits)} public commits, ${profile.followers} followers</title>
+
+const PAD = 24;
+const GAP = 12;
+const TILE_HEIGHT = 66;
+
+function drawStats(width, columns) {
+  const inner = width - PAD * 2;
+  const tileWidth = (inner - GAP * (columns - 1)) / columns;
+  const tileSvg = tiles.map((tile, i) => {
+    const x = PAD + (i % columns) * (tileWidth + GAP);
+    const y = 58 + Math.floor(i / columns) * (TILE_HEIGHT + GAP);
+    return `
+    <g class="rise" style="animation-delay:${120 + i * 90}ms">
+      <rect x="${x}" y="${y}" width="${tileWidth}" height="${TILE_HEIGHT}" rx="11" fill="#161b22" stroke="#21262d"/>
+      <circle cx="${x + 18}" cy="${y + 20}" r="4.5" fill="${tile.color}"/>
+      <text x="${x + 30}" y="${y + 24}" class="label">${escapeXml(tile.label)}</text>
+      <text x="${x + 16}" y="${y + 54}" class="value">${escapeXml(tile.value)}</text>
+    </g>`;
+  }).join('');
+
+  const barY = 58 + (tiles.length / columns) * (TILE_HEIGHT + GAP) + 24;
+  let offset = PAD;
+  const segments = languages.map(language => {
+    const segmentWidth = Math.max(language.share * inner, 3);
+    const segment = `<rect x="${offset.toFixed(1)}" y="${barY}" width="${segmentWidth.toFixed(1)}" height="10" fill="${COLORS[language.name] || COLORS.Other}"/>`;
+    offset += segmentWidth;
+    return segment;
+  }).join('');
+
+  let legendX = PAD;
+  let legendY = barY + 33;
+  const legend = languages.map(language => {
+    const label = `${language.name} ${(language.share * 100).toFixed(1)}%`;
+    if (legendX + 15 + label.length * 7 > width - PAD) { legendX = PAD; legendY += 22; }
+    const item = `
+    <g class="rise" style="animation-delay:600ms">
+      <circle cx="${legendX + 5}" cy="${legendY}" r="5" fill="${COLORS[language.name] || COLORS.Other}"/>
+      <text x="${legendX + 15}" y="${legendY + 4}" class="legend">${escapeXml(label)}</text>
+    </g>`;
+    legendX += 30 + label.length * 7;
+    return item;
+  }).join('');
+
+  const height = legendY + 27;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-labelledby="stats-title">
+  <title id="stats-title">${escapeXml(summary)}</title>
   <defs>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#58a6ff"/><stop offset="0.5" stop-color="#a371f7"/><stop offset="1" stop-color="#f778ba"/>
     </linearGradient>
-    <clipPath id="card"><rect width="${WIDTH}" height="220" rx="16"/></clipPath>
-    <clipPath id="bar"><rect x="${PAD}" y="160" width="${barWidth}" height="10" rx="5"/></clipPath>
+    <clipPath id="card"><rect width="${width}" height="${height}" rx="16"/></clipPath>
+    <clipPath id="bar"><rect x="${PAD}" y="${barY}" width="${inner}" height="10" rx="5"/></clipPath>
   </defs>
   <style>
     text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
@@ -116,20 +142,43 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} 220" 
     @media (prefers-reduced-motion: reduce) { .rise, .grow { animation: none; } }
   </style>
   <g clip-path="url(#card)">
-    <rect width="${WIDTH}" height="220" fill="#0d1117"/>
-    <rect width="${WIDTH}" height="3" fill="url(#accent)"/>
-    <text x="${PAD}" y="38" class="title">${escapeXml(USER)} · on GitHub</text>
-    <text x="${WIDTH - PAD}" y="38" class="muted" text-anchor="end">Updated ${escapeXml(updated)}</text>
+    <rect width="${width}" height="${height}" fill="#0d1117"/>
+    <rect width="${width}" height="3" fill="url(#accent)"/>
+    <text x="${PAD}" y="38" class="title">Last 12 months on GitHub</text>
+    <text x="${width - PAD}" y="38" class="muted" text-anchor="end">${columns > 2 ? 'Updated ' : ''}${escapeXml(updated)}</text>
     ${tileSvg}
-    <text x="${PAD}" y="150" class="label">Most used languages (public repositories)</text>
-    <rect x="${PAD}" y="160" width="${barWidth}" height="10" rx="5" fill="#21262d"/>
+    <text x="${PAD}" y="${barY - 10}" class="label">Most used languages, private work included</text>
+    <rect x="${PAD}" y="${barY}" width="${inner}" height="10" rx="5" fill="#21262d"/>
     <g clip-path="url(#bar)"><g class="grow">${segments}</g></g>
     ${legend}
   </g>
-  <rect x="0.5" y="0.5" width="${WIDTH - 1}" height="219" rx="15.5" fill="none" stroke="#30363d"/>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="15.5" fill="none" stroke="#30363d"/>
 </svg>
 `;
+}
+
+function drawQuote([quote, author]) {
+  const lines = quote.split(' ').reduce((out, word) => {
+    const line = `${out.at(-1)} ${word}`.trim();
+    return line.length > 44 ? [...out, word] : [...out.slice(0, -1), line];
+  }, ['']);
+  const height = 84 + lines.length * 27;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 ${height}" width="480" height="${height}" role="img" aria-labelledby="quote-title">
+  <title id="quote-title">${escapeXml(`${quote} ${author}`)}</title>
+  <style>
+    text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
+    .quote { fill: #38bdae; font-size: 19px; font-style: italic; }
+    .author { fill: #70a5fd; font-size: 15px; }
+  </style>
+  <rect x="0.5" y="0.5" width="479" height="${height - 1}" rx="15.5" fill="#1a1b27" stroke="#30363d"/>
+  ${lines.map((line, i) => `<text x="32" y="${48 + i * 27}" class="quote">${escapeXml(line)}</text>`).join('\n  ')}
+  <text x="448" y="${height - 28}" class="author" text-anchor="end">${escapeXml(author)}</text>
+</svg>
+`;
+}
 
 await mkdir(OUT_DIR, { recursive: true });
-await writeFile(join(OUT_DIR, 'stats.svg'), svg);
-console.log(`stats.svg: ${repos.length} repos, ${stars} stars, ${commits} commits, ${languages.map(l => l.name).join(', ')}`);
+await writeFile(join(OUT_DIR, 'stats.svg'), drawStats(840, 4));
+await writeFile(join(OUT_DIR, 'stats-phone.svg'), drawStats(380, 2));
+await writeFile(join(OUT_DIR, 'quote.svg'), drawQuote(QUOTES[Math.floor(Date.now() / 864e5) % QUOTES.length]));
+console.log(`${summary}; ${languages.map(language => language.name).join(', ')}`);
