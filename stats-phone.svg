@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 342" width="380" height="342" role="img" aria-labelledby="stats-title">
-  <title id="stats-title">Last 12 months on GitHub: contributions 21, active days 8, longest streak 2 days, public repositories 6</title>
+  <title id="stats-title">Last 12 months on GitHub: contributions 17, active days 6, longest streak 1 days, public repositories 5</title>
   <defs>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#58a6ff"/><stop offset="0.5" stop-color="#a371f7"/><stop offset="1" stop-color="#f778ba"/>
@@ -30,53 +30,53 @@
       <rect x="24" y="58" width="160" height="66" rx="11" fill="#161b22" stroke="#21262d"/>
       <circle cx="42" cy="78" r="4.5" fill="#3fb950"/>
       <text x="54" y="82" class="label">Contributions</text>
-      <text x="40" y="112" class="value">21</text>
+      <text x="40" y="112" class="value">17</text>
     </g>
     <g class="rise" style="animation-delay:210ms">
       <rect x="196" y="58" width="160" height="66" rx="11" fill="#161b22" stroke="#21262d"/>
       <circle cx="214" cy="78" r="4.5" fill="#58a6ff"/>
       <text x="226" y="82" class="label">Active days</text>
-      <text x="212" y="112" class="value">8</text>
+      <text x="212" y="112" class="value">6</text>
     </g>
     <g class="rise" style="animation-delay:300ms">
       <rect x="24" y="136" width="160" height="66" rx="11" fill="#161b22" stroke="#21262d"/>
       <circle cx="42" cy="156" r="4.5" fill="#e3b341"/>
       <text x="54" y="160" class="label">Longest streak</text>
-      <text x="40" y="190" class="value">2 days</text>
+      <text x="40" y="190" class="value">1 days</text>
     </g>
     <g class="rise" style="animation-delay:390ms">
       <rect x="196" y="136" width="160" height="66" rx="11" fill="#161b22" stroke="#21262d"/>
       <circle cx="214" cy="156" r="4.5" fill="#f778ba"/>
       <text x="226" y="160" class="label">Public repositories</text>
-      <text x="212" y="190" class="value">6</text>
+      <text x="212" y="190" class="value">5</text>
     </g>
     <text x="24" y="228" class="label">Most used languages, private work included</text>
     <rect x="24" y="238" width="332" height="10" rx="5" fill="#21262d"/>
-    <g clip-path="url(#bar)"><g class="grow"><rect x="24.0" y="238" width="134.3" height="10" fill="#3178c6"/><rect x="158.3" y="238" width="134.1" height="10" fill="#f1e05a"/><rect x="292.4" y="238" width="22.9" height="10" fill="#663399"/><rect x="315.3" y="238" width="13.7" height="10" fill="#3572A5"/><rect x="329.0" y="238" width="8.7" height="10" fill="#e34c26"/><rect x="337.8" y="238" width="18.2" height="10" fill="#8b949e"/></g></g>
+    <g clip-path="url(#bar)"><g class="grow"><rect x="24.0" y="238" width="137.9" height="10" fill="#3178c6"/><rect x="161.9" y="238" width="135.3" height="10" fill="#f1e05a"/><rect x="297.2" y="238" width="20.6" height="10" fill="#663399"/><rect x="317.8" y="238" width="14.1" height="10" fill="#3572A5"/><rect x="331.9" y="238" width="8.5" height="10" fill="#4F5D95"/><rect x="340.4" y="238" width="15.6" height="10" fill="#8b949e"/></g></g>
     
     <g class="rise" style="animation-delay:600ms">
       <circle cx="29" cy="271" r="5" fill="#3178c6"/>
-      <text x="39" y="275" class="legend">TypeScript 40.5%</text>
+      <text x="39" y="275" class="legend">TypeScript 41.5%</text>
     </g>
     <g class="rise" style="animation-delay:600ms">
       <circle cx="171" cy="271" r="5" fill="#f1e05a"/>
-      <text x="181" y="275" class="legend">JavaScript 40.4%</text>
+      <text x="181" y="275" class="legend">JavaScript 40.8%</text>
     </g>
     <g class="rise" style="animation-delay:600ms">
       <circle cx="29" cy="293" r="5" fill="#663399"/>
-      <text x="39" y="297" class="legend">CSS 6.9%</text>
+      <text x="39" y="297" class="legend">CSS 6.2%</text>
     </g>
     <g class="rise" style="animation-delay:600ms">
       <circle cx="115" cy="293" r="5" fill="#3572A5"/>
-      <text x="125" y="297" class="legend">Python 4.1%</text>
+      <text x="125" y="297" class="legend">Python 4.2%</text>
     </g>
     <g class="rise" style="animation-delay:600ms">
-      <circle cx="222" cy="293" r="5" fill="#e34c26"/>
-      <text x="232" y="297" class="legend">HTML 2.6%</text>
+      <circle cx="222" cy="293" r="5" fill="#4F5D95"/>
+      <text x="232" y="297" class="legend">PHP 2.6%</text>
     </g>
     <g class="rise" style="animation-delay:600ms">
       <circle cx="29" cy="315" r="5" fill="#8b949e"/>
-      <text x="39" y="319" class="legend">Other 5.5%</text>
+      <text x="39" y="319" class="legend">Other 4.7%</text>
     </g>
   </g>
   <rect x="0.5" y="0.5" width="379" height="341" rx="15.5" fill="none" stroke="#30363d"/>
