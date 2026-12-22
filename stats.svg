@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 220" width="840" height="220" role="img" aria-labelledby="stats-title">
-  <title id="stats-title">Last 12 months on GitHub: contributions 17, active days 6, longest streak 1 days, public repositories 5</title>
+  <title id="stats-title">Last 12 months on GitHub: contributions 17, active days 6, longest streak 1 day, public repositories 5</title>
   <defs>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#58a6ff"/><stop offset="0.5" stop-color="#a371f7"/><stop offset="1" stop-color="#f778ba"/>
@@ -42,7 +42,7 @@
       <rect x="426" y="58" width="189" height="66" rx="11" fill="#161b22" stroke="#21262d"/>
       <circle cx="444" cy="78" r="4.5" fill="#e3b341"/>
       <text x="456" y="82" class="label">Longest streak</text>
-      <text x="442" y="112" class="value">1 days</text>
+      <text x="442" y="112" class="value">1 day</text>
     </g>
     <g class="rise" style="animation-delay:390ms">
       <rect x="627" y="58" width="189" height="66" rx="11" fill="#161b22" stroke="#21262d"/>
