@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 165" width="480" height="165" role="img" aria-labelledby="quote-title">
+  <title id="quote-title">The most important property of a program is whether it accomplishes the intentions of its user. C. A. R. Hoare</title>
+  <style>
+    text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
+    .quote { fill: #38bdae; font-size: 19px; font-style: italic; }
+    .author { fill: #70a5fd; font-size: 15px; }
+  </style>
+  <rect x="0.5" y="0.5" width="479" height="164" rx="15.5" fill="#1a1b27" stroke="#30363d"/>
+  <text x="32" y="48" class="quote">The most important property of a program is</text>
+  <text x="32" y="75" class="quote">whether it accomplishes the intentions of</text>
+  <text x="32" y="102" class="quote">its user.</text>
+  <text x="448" y="137" class="author" text-anchor="end">C. A. R. Hoare</text>
+</svg>
